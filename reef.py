@@ -11,9 +11,10 @@ def summarize_csv(path):
     """Return sample counts and mean coverage for each reef.
 
     CSV columns: reef, cover_pct. Coverage must be finite and within 0–100.
+    A leading UTF-8 byte order mark is accepted.
     """
     samples = defaultdict(list)
-    with open(path, newline="", encoding="utf-8") as source:
+    with open(path, newline="", encoding="utf-8-sig") as source:
         reader = csv.DictReader(source)
         if not {"reef", "cover_pct"}.issubset(reader.fieldnames or []):
             raise ValueError("Required columns: reef, cover_pct")

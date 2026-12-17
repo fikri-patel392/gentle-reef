@@ -31,6 +31,19 @@ class ReefSummaryTests(unittest.TestCase):
     def test_header_only_returns_empty_summary(self):
         self.assertEqual(self.summarize("reef,cover_pct\n"), {})
 
+    def test_accepts_utf8_bom(self):
+        for rows, expected in (
+            ("", {}),
+            ("A,25\nA,75\n", {
+                "A": {"samples": 2, "mean_cover_pct": 50.0},
+            }),
+        ):
+            with self.subTest(rows=rows):
+                self.assertEqual(
+                    self.summarize("\ufeffreef,cover_pct\n" + rows),
+                    expected,
+                )
+
     def test_rejects_invalid_coverage(self):
         for value in ("-1", "101", "nan", "inf", "bad", ""):
             with self.subTest(value=value):
